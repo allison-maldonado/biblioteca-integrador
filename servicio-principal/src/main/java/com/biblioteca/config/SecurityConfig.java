@@ -40,7 +40,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/libros", "/api/libros/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/libros").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/autores").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/libros", "/api/autores").authenticated()
                         .anyRequest().denyAll()
                 )
                 .httpBasic(Customizer.withDefaults());
