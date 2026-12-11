@@ -4,3 +4,5 @@ target/
 .DS_Store
 .env
 bot-telegram/classpath.txt
+token.txt
+credenciales.txt
