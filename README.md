@@ -63,6 +63,15 @@ El servicio principal utiliza autenticación HTTP Basic.
 - Las credenciales se configuran mediante las variables de entorno `API_USER` y `API_PASS`.
 
 No se deben publicar las credenciales reales en este repositorio.
+### Pruebas de autenticación
+| Prueba | Resultado esperado |
+|---|---|
+| GET sin credenciales | 200 OK |
+| POST sin credenciales | 401 Unauthorized |
+| POST con credenciales incorrectas | 401 Unauthorized |
+| POST con credenciales correctas y datos válidos | 201 Created |
+
+Las credenciales de prueba se proporcionan por separado al profesor.
 
 ## 6. Bot de Telegram
 
@@ -78,8 +87,8 @@ El bot está desarrollado en Java y se comunica con el servicio principal median
 | `listar` | Mostrar todos los libros |
 | `buscar 1` | Buscar un libro por ID |
 | `autores` | Mostrar los autores registrados |
-| `agregar titulo|seccion|anio|autorId` | Registrar un libro |
-
+| `agregar titulo\|seccion\|anio\|autorId` | Registrar un libro |
+|         |         |
 ### Ejemplo para registrar un libro
 
 `agregar El amor en los tiempos del cólera|general|1985|1`
