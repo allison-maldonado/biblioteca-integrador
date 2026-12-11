@@ -1,7 +1,7 @@
 package com.biblioteca.model;
 
 import jakarta.persistence.*;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import java.util.List;
 
 @Entity
@@ -14,7 +14,7 @@ public class Autor {
 
     private String nombre;
 
-    @JsonIgnore
+    @JsonManagedReference
     @OneToMany(mappedBy = "autor")
     private List<Libro> libros;
 
