@@ -61,7 +61,9 @@ public class BotTelegram {
                     long chatId = mensaje.path("chat").path("id").asLong();
                     String texto = mensaje.path("text").asText("");
 
-                    responder(chatId, texto);
+                    if (!texto.isBlank()) {
+                        responder(chatId, texto);
+                    }
                 }
 
             } catch (Exception e) {
@@ -110,21 +112,31 @@ public class BotTelegram {
         }
     }
 
-    public static String consultar(String ruta) throws Exception {
+    public static String consultar(String ruta) {
 
-        HttpRequest peticion = HttpRequest.newBuilder()
-                .uri(URI.create(API + ruta))
-                .GET()
-                .build();
+        try {
+            HttpRequest peticion = HttpRequest.newBuilder()
+                    .uri(URI.create(API + ruta))
+                    .GET()
+                    .build();
 
-        HttpResponse<String> respuesta = cliente.send(
-                peticion, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> respuesta = cliente.send(
+                    peticion, HttpResponse.BodyHandlers.ofString());
 
-        if (respuesta.statusCode() == 200) {
-            return respuesta.body();
+            if (respuesta.statusCode() == 200) {
+                return respuesta.body();
+            }
+
+            if (respuesta.statusCode() == 404) {
+                return "No se encontró el libro solicitado.";
+            }
+
+            return "No se pudo consultar la información. Código: "
+                    + respuesta.statusCode();
+
+        } catch (Exception e) {
+            return "El servicio de biblioteca no está disponible. Intenta más tarde.";
         }
-
-        return "No se pudo consultar la información.";
     }
 
     public static void agregarLibro(long chatId, String[] partes) throws Exception {
@@ -165,13 +177,19 @@ public class BotTelegram {
 
             if (respuesta.statusCode() == 201) {
                 enviar(chatId, "¡Libro registrado correctamente!\n" + respuesta.body());
+            } else if (respuesta.statusCode() == 401) {
+                enviar(chatId, "No tienes autorización para registrar libros. Revisa tus credenciales.");
+            } else if (respuesta.statusCode() == 400) {
+                enviar(chatId, "Los datos del libro son incorrectos. Revisa la información.");
             } else {
                 enviar(chatId, "No se pudo registrar el libro. Código: "
-                        + respuesta.statusCode() + "\n" + respuesta.body());
+                        + respuesta.statusCode());
             }
 
+        } catch (NumberFormatException e) {
+            enviar(chatId, "El año y el ID del autor deben ser números.");
         } catch (Exception e) {
-            enviar(chatId, "Error al registrar. Revisa los datos.");
+            enviar(chatId, "No se pudo conectar con el servicio de biblioteca. Intenta más tarde.");
         }
     }
 
